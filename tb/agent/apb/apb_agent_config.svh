@@ -1,0 +1,33 @@
+class apb_agent_config extends uvm_object;
+  `uvm_object_utils(apb_agent_config)
+  local virtual apb_if vif;
+  local uvm_active_passive_enum is_active;
+
+  function new(string name = "apb_agent_config");
+    super.new(name);
+  endfunction
+
+  //is_active encapsulation
+
+  function void set_is_active(uvm_active_passive_enum value);
+    is_active = value;
+  endfunction
+
+  function uvm_active_passive_enum get_is_active();
+    return is_active;
+  endfunction
+
+  //vif encapsulation
+
+  function void set_vif(virtual apb_if vif);
+    if (this.vif != null) `uvm_fatal("apb_agent_config", "Tried to set vif that is not null")
+    this.vif = vif;
+  endfunction
+
+  function virtual apb_if get_vif();
+    if (vif == null) `uvm_fatal("apb_agent_config", "vif has not been set yet")
+    return vif;
+  endfunction
+
+
+endclass

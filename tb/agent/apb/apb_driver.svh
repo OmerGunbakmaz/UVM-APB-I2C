@@ -10,7 +10,7 @@ class apb_driver extends uvm_driver #(apb_item);
   function void build_phase(uvm_phase phase);
     super.build_phase(phase);
     if (vif == null) begin
-      `uvm_fatal("[DRV]", "vif is null")
+      `uvm_fatal("apb_driver", "vif is null")
     end
   endfunction
 
@@ -35,14 +35,12 @@ class apb_driver extends uvm_driver #(apb_item);
     vif.drv_cb.PENABLE <= 1'b1;
 
     @(vif.drv_cb);
-    while (!vif.drv_cb.PREADY)
-      @(vif.drv_cb);
+    while (!vif.drv_cb.PREADY) @(vif.drv_cb);
 
     vif.drv_cb.PSEL    <= 1'b0;
     vif.drv_cb.PENABLE <= 1'b0;
-    if (item.write == 0)
-      item.data = vif.drv_cb.PRDATA;
-    vif.drv_cb.PWRITE  <= 1'b0;
+    if (item.write == 0) item.data = vif.drv_cb.PRDATA;
+    vif.drv_cb.PWRITE <= 1'b0;
   endtask
 
 endclass
