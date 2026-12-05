@@ -40,7 +40,7 @@ class apb_driver extends uvm_driver #(apb_item);
 
     vif.drv_cb.PSEL    <= 1'b0;
     vif.drv_cb.PENABLE <= 1'b0;
-    if (vif.drv_cb.PWRITE == 0)
+    if (item.write == 0)
       item.data = vif.drv_cb.PRDATA;
     vif.drv_cb.PWRITE  <= 1'b0;
   endtask

@@ -7,5 +7,6 @@ package apb_agent_pkg;
   typedef uvm_sequencer#(apb_item) apb_sequencer;
 
   `include "apb_driver.svh"
+  `include "apb_monitor.svh"
   
 endpackage
