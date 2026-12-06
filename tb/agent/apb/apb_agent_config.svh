@@ -1,7 +1,7 @@
 class apb_agent_config extends uvm_object;
   `uvm_object_utils(apb_agent_config)
   local virtual apb_if vif;
-  local uvm_active_passive_enum is_active;
+  local uvm_active_passive_enum is_active = UVM_ACTIVE;
 
   function new(string name = "apb_agent_config");
     super.new(name);
