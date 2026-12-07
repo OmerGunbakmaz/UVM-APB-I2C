@@ -13,7 +13,7 @@ Testbench: UVM 1.2. APB master agent (active), I2C slave agent (reactive), RAL m
 | F2 | RW register access (`PRE`, `CTRL`, `TX`) | S3 | RAL `bit_bash` (`CMD` excluded); write/read-back with mirror check | `i2c_reg_coverage`: write + read of each register | `i2c_reg_builtin_test`, `i2c_reg_smoke_test` |
 | F3 | RO registers (`RX`, `STATUS`) ignore writes | S3 | Write random value, read back, compare to mirror | `i2c_reg_coverage`: write to RO registers | `i2c_reg_smoke_test` |
 | F4 | Address decode: `PADDR[5:2]` only, aliasing, undefined offsets read `0` | S2 | Directed accesses to aliased and undefined addresses, compare `PRDATA` | `i2c_reg_coverage`: aliased / undefined address bins | `i2c_reg_smoke_test` |
-| F5 | APB protocol, `PREADY = 1`, `PSLVERR = 0` | S1, S2 | SVA in `apb_if` | Assertion cover | all |
+| F5 | APB protocol (SETUP → ACCESS, signals stable during ACCESS, no abandoned transfer, no `X`) | S2 | SVA in `apb_if` | Assertion cover | all |
 | F6 | `CMD` writes ignored while `EN = 0` | S5 | Register callback (`i2c_reg_cbs`) predicts the gate; read-back mismatch and no bus activity seen by I2C monitor | `i2c_reg_coverage`: `CMD` write × `EN` | `i2c_cmd_gate_test` |
 | F7 | `CMD` bits self-clear (`STA/STO/RD/WR` on done, `IACK` after one cycle) | S7 | Register callback models the clearing; read `CMD` after command completes | `i2c_reg_coverage`: `CMD` read after completion | `i2c_cmd_gate_test`, `i2c_write_test` |
 | F8 | Write transfer: START, address + W, data bytes MSB first, STOP | S6, S10, S11 | Scoreboard builds expected transaction from APB `TX`/`CMD` writes and compares with I2C monitor | `i2c_coverage`: `rw`, byte count, address range | `i2c_write_test` |
