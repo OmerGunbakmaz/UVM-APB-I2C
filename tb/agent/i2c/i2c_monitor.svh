@@ -62,8 +62,10 @@ class i2c_monitor extends uvm_monitor;
     bit is_sr;
     bit done;
     forever begin
-      wait_start();
+      if (is_sr == 0) wait_start();
+
       item = i2c_item::type_id::create("item");
+
       //addres
       read_byte(temp_data, item.addr_ack);
       item.addr = temp_data[7:1];
@@ -85,7 +87,7 @@ class i2c_monitor extends uvm_monitor;
         item.ack.push_back(ack);
 
       end
-      item.is_repeated_start = is_sr;
+      item.repeated_start = is_sr;
       ap.write(item);
     end
   endtask
