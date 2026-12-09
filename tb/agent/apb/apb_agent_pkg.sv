@@ -3,8 +3,8 @@ package apb_agent_pkg;
   `include "uvm_macros.svh"
   parameter int ADDR_WIDTH = 12;
 
-  `include "apb_item.svh"
-  typedef uvm_sequencer#(apb_item) apb_sequencer;
+  `include "apb_seq_item.svh"
+  typedef uvm_sequencer#(apb_seq_item) apb_sequencer;
 
   `include "apb_driver.svh"
   `include "apb_monitor.svh"

@@ -2,7 +2,7 @@ class apb_monitor extends uvm_monitor;
   `uvm_component_utils(apb_monitor)
 
   virtual apb_if vif;
-  uvm_analysis_port #(apb_item) ap;
+  uvm_analysis_port #(apb_seq_item) ap;
 
   function new(string name = "apb_monitor", uvm_component parent);
     super.new(name, parent);
@@ -18,14 +18,14 @@ class apb_monitor extends uvm_monitor;
   endfunction : build_phase
 
   task run_phase(uvm_phase phase);
-    apb_item item;
+    apb_seq_item item;
     forever begin
       @(vif.mon_cb);
 
       if (vif.HRESETn == 0) continue;
 
       if (vif.mon_cb.PSEL && vif.mon_cb.PENABLE && vif.mon_cb.PREADY) begin
-        item = apb_item::type_id::create("item");
+        item = apb_seq_item::type_id::create("item");
 
         item.addr = vif.mon_cb.PADDR;
         item.write = vif.mon_cb.PWRITE;

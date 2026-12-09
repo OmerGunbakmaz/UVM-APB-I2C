@@ -6,7 +6,7 @@ class apb_agent extends uvm_agent;
   apb_sequencer sequencer;
   apb_agent_config cfg;
   virtual apb_if vif;
-  uvm_analysis_port #(apb_item) agent_ap;
+  uvm_analysis_port #(apb_seq_item) agent_ap;
 
   function new(string name = "apb_agent", uvm_component parent);
     super.new(name, parent);

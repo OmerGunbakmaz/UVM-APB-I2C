@@ -1,6 +1,6 @@
-class apb_item extends uvm_sequence_item;
+class apb_seq_item extends uvm_sequence_item;
   
-  `uvm_object_utils(apb_item)
+  `uvm_object_utils(apb_seq_item)
 
   rand bit [ADDR_WIDTH-1:0] addr;
   rand bit [31:0]           data; // read or write data
@@ -18,7 +18,7 @@ class apb_item extends uvm_sequence_item;
 
 
 
-  function new(string name = "apb_item");
+  function new(string name = "apb_seq_item");
     super.new(name);
   endfunction
 

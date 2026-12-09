@@ -1,6 +1,6 @@
-class i2c_item extends uvm_sequence_item;
+class i2c_transaction extends uvm_sequence_item;
 
-  `uvm_object_utils(i2c_item)
+  `uvm_object_utils(i2c_transaction)
 
   bit [6:0] addr;
   bit [7:0] data           [$];
@@ -23,7 +23,7 @@ class i2c_item extends uvm_sequence_item;
     );
   endfunction
 
-  function new(string name = "i2c_item");
+  function new(string name = "i2c_transaction");
     super.new(name);
   endfunction
 
