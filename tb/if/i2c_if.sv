@@ -10,8 +10,7 @@ interface i2c_if;
   assign scl = scl_drive_low ? 1'b0 : 1'bz;
   assign sda = sda_drive_low ? 1'b0 : 1'bz;
 
-  pullup (scl);
-  pullup (sda);
+
 
   // START: SDA falls while SCL is high
   task automatic wait_start();

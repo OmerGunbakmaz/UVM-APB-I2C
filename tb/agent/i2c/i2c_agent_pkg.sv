@@ -11,10 +11,17 @@ package i2c_agent_pkg;
     I2C_STOP,
     I2C_SR
   } i2c_slave_kind_e;
+
   `include "i2c_slave_seq_item.svh"
   `include "i2c_mem_model.svh"
   `include "i2c_agent_config.svh"
   `include "i2c_monitor.svh"
+  `include "i2c_slave_sequencer.svh"
+  `include "i2c_slave_driver.svh"
+  `include "i2c_slave_sequence.svh"
+  `include "i2c_agent.svh"
+
+
 
 
 

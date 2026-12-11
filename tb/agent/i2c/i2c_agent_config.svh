@@ -1,12 +1,8 @@
 class i2c_agent_config extends uvm_object;
   `uvm_object_utils(i2c_agent_config)
 
-  local virtual i2c_if                vif;
-  local uvm_active_passive_enum       is_active      = UVM_ACTIVE;
-  bit                           [6:0] slave_addr     = 7'h50;
-  int                                 nack_byte      = -1;
-  bit                                 stretch_enable = 0;
-  int                                 stretch_cycles = 0;
+  local virtual i2c_if          vif;
+  local uvm_active_passive_enum is_active = UVM_ACTIVE;
 
   function new(string name = "i2c_agent_config");
     super.new(name);
