@@ -24,7 +24,7 @@ module tb_top;
   );
 
   i2c_if i2c_bus ();
-  //i2c pull ups 
+  //i2c pull
   pullup (i2c_bus.scl);
   pullup (i2c_bus.sda);
 
