@@ -12,7 +12,6 @@ class i2c_slave_driver extends uvm_driver #(i2c_slave_seq_item);
     super.build_phase(phase);
 
     if (vif == null) `uvm_fatal("i2c_slave_driver", "vif is null")
-
   endfunction
 
   task run_phase(uvm_phase phase);
