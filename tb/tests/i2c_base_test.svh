@@ -16,11 +16,16 @@ class i2c_base_test extends uvm_test;
   virtual function void build_phase(uvm_phase phase);
     virtual i2c_if i2c_vif;
     virtual apb_if apb_vif;
+
     super.build_phase(phase);
+    //there s actually no need for env_cfg for this project specifically but
+    //used anyway for it to be more conventional according to uvm cookbook 
     if (!uvm_config_db#(virtual i2c_if)::get(this, "", "i2c_vif", i2c_vif))
       `uvm_fatal("i2c_base_test", "i2c_vif is null");
+
     if (!uvm_config_db#(virtual apb_if)::get(this, "", "apb_vif", apb_vif))
       `uvm_fatal("i2c_base_test", "apb_vif is null");
+
     apb_cfg = apb_agent_config::type_id::create("apb_cfg");
     i2c_cfg = i2c_agent_config::type_id::create("i2c_cfg");
     env_cfg = i2c_env_config::type_id::create("env_cfg");
@@ -45,15 +50,25 @@ class i2c_base_test extends uvm_test;
     env = i2c_env::type_id::create("env", this);
   endfunction
 
+  // Derived tests pick the scenario with a factory override of i2c_reg_base_seq.
   virtual task run_phase(uvm_phase phase);
     i2c_slave_sequence slave_seq;
+    i2c_reg_base_seq   main_seq;
     super.run_phase(phase);
+
     if (i2c_cfg.get_is_active() == UVM_ACTIVE) begin
       slave_seq = i2c_slave_sequence::type_id::create("slave_seq");
       fork
-        slave_seq.start(env.agent_i2c.sequencer);
+        slave_seq.start(
+            env.agent_i2c.sequencer); //i had to put this one out of the objection cause its forever.but gonna use ways to stop when the transaction ends in apb sequences.  
       join_none
     end
+
+    main_seq = i2c_reg_base_seq::type_id::create("main_seq");
+    main_seq.regmodel = regmodel;
+    phase.raise_objection(this);
+    main_seq.start(env.agent_apb.sequencer);
+    phase.drop_objection(this);
   endtask
 
 endclass : i2c_base_test

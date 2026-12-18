@@ -2,11 +2,11 @@ class i2c_env extends uvm_env;
 
   `uvm_component_utils(i2c_env)
 
-  apb_agent      agent_apb;
-  i2c_agent      agent_i2c;
-  i2c_env_config env_cfg;
+  apb_agent                         agent_apb;
+  i2c_agent                         agent_i2c;
+  i2c_env_config                    env_cfg;
 
-  reg2apb_adapter                  adapter;
+  reg2apb_adapter                   adapter;
   uvm_reg_predictor #(apb_seq_item) predictor;
 
   function new(string name = "i2c_env", uvm_component parent = null);

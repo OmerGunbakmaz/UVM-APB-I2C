@@ -6,7 +6,9 @@ package i2c_test_pkg;
   import i2c_agent_pkg::*;
   import i2c_reg_pkg::*;
   import i2c_env_pkg::*;
+  import i2c_seq_pkg::*;
 
   `include "i2c_base_test.svh"
+  `include "i2c_reg_smoke_test.svh"
 
 endpackage
