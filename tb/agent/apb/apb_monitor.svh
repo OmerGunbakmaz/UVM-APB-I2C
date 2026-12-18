@@ -35,6 +35,6 @@ class apb_monitor extends uvm_monitor;
       end
 
     end
-  endtask : run_phase
+  endtask
 
 endclass

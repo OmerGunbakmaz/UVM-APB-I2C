@@ -19,7 +19,7 @@ class i2c_slave_sequence extends uvm_sequence #(i2c_slave_seq_item);
       mem_model = i2c_mem_model::type_id::create(.name("mem_model"), .contxt(get_full_name()));
 
     forever begin
-      p_sequencer.req_fifo.get(req);
+      p_sequencer.slave_req_fifo.get(req);
       case (req.kind)
         I2C_ADDR: begin
           selected = (req.data_in[7:1] == slave_addr) ? 1 : 0;

@@ -3,6 +3,7 @@
 module tb_top;
 
   import uvm_pkg::*;
+  import i2c_test_pkg::*;
   logic clk;
   logic rst_n;
 

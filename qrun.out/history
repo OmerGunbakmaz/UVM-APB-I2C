@@ -1,0 +1,3 @@
+- Entry: 1
+  Time: Fri Dec 18 12:28:01 2026
+  Command: /home/omer/altera_pro/25.1.1/questa_fse/bin/../linux_x86_64/qrun -uvm -uvmhome uvm-1.2 -timescale 1ns/1ps -dpicpppath /usr/bin/gcc +incdir+/dut/apb_i2c +incdir+/tb/agent/apb +incdir+/tb/agent/i2c +incdir+/tb/ral +incdir+/tb/env +incdir+/tb/tests /tb/if/apb_if.sv /tb/if/i2c_if.sv /tb/agent/apb/apb_agent_pkg.sv /tb/agent/i2c/i2c_agent_pkg.sv /tb/ral/i2c_reg_pkg.sv /tb/env/i2c_env_pkg.sv /tb/tests/i2c_test_pkg.sv tmp_ral_test_pkg.sv /dut/apb_i2c/i2c_master_bit_ctrl.sv /dut/apb_i2c/i2c_master_byte_ctrl.sv /dut/apb_i2c/apb_i2c.sv tb_top_tmp.sv -top tb_top +UVM_TESTNAME=tmp_ral_test 

@@ -2,8 +2,7 @@ class i2c_slave_driver extends uvm_driver #(i2c_slave_seq_item);
 
   `uvm_component_utils(i2c_slave_driver)
 
-  virtual i2c_if   vif;
-  i2c_agent_config cfg;
+  virtual i2c_if vif;
 
   function new(string name = "i2c_slave_driver", uvm_component parent);
     super.new(name, parent);
@@ -13,7 +12,6 @@ class i2c_slave_driver extends uvm_driver #(i2c_slave_seq_item);
     super.build_phase(phase);
 
     if (vif == null) `uvm_fatal("i2c_slave_driver", "vif is null")
-    if (cfg == null) `uvm_fatal("i2c_slave_driver", "cfg is null")
 
   endfunction
 

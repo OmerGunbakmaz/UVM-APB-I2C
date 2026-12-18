@@ -6,6 +6,7 @@ class i2c_base_test extends uvm_test;
   i2c_env_config env_cfg;
   apb_agent_config apb_cfg;
   i2c_agent_config i2c_cfg;
+  i2c_reg_block    regmodel;
 
 
   function new(string name = "i2c_base_test", uvm_component parent = null);
@@ -32,6 +33,13 @@ class i2c_base_test extends uvm_test;
 
     env_cfg.apb_cfg = apb_cfg;
     env_cfg.i2c_cfg = i2c_cfg;
+
+    regmodel = i2c_reg_block::type_id::create("regmodel");
+    regmodel.build();
+    regmodel.lock_model();
+    regmodel.reset();
+    env_cfg.regmodel = regmodel;
+
     uvm_config_db#(i2c_env_config)::set(this, "env", "env_cfg", env_cfg);
 
     env = i2c_env::type_id::create("env", this);

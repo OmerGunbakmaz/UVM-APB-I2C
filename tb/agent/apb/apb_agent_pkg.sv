@@ -10,5 +10,6 @@ package apb_agent_pkg;
   `include "apb_monitor.svh"
   `include "apb_agent_config.svh"
   `include "apb_agent.svh"
+  `include "reg2apb_adapter.svh"
 
 endpackage

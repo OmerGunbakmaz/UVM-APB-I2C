@@ -4,6 +4,7 @@ class i2c_env_config extends uvm_object;
 
   apb_agent_config apb_cfg;
   i2c_agent_config i2c_cfg;
+  i2c_reg_block    regmodel;
 
   bit has_scoreboard = 1;
 

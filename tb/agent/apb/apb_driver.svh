@@ -26,6 +26,7 @@ class apb_driver extends uvm_driver #(apb_seq_item);
   endtask
 
   task drive(apb_seq_item item);
+    @(vif.drv_cb);
     vif.drv_cb.PSEL   <= 1'b1;
     vif.drv_cb.PWRITE <= item.write;
     vif.drv_cb.PADDR  <= item.addr;
