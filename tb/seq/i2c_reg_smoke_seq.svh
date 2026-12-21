@@ -48,7 +48,7 @@ class i2c_reg_smoke_seq extends i2c_reg_base_seq;
     check_unused('h20);
     check_unused('h3C);
     
-    //degistimi diye knk
+    //degistimi diye
     regmodel.mirror(status, UVM_CHECK, .parent(this));
   endtask
 
