@@ -14,7 +14,7 @@ The PULP repository has no specification of its own, so [spec.md](spec.md) is ba
 ## Architecture
 
 ```mermaid
-flowchart TB
+flowchart LR
     SEQ["main sequence<br/>(i2c_*_test)"]
     RAL["RAL model"]
 
