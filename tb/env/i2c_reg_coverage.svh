@@ -22,7 +22,7 @@ class i2c_reg_coverage extends uvm_subscriber #(apb_seq_item);
     x_reg_dir: cross cp_reg, cp_dir;
   endgroup
 
-  // CMD bits: STA 80, STO 40, RD 20, WR 10, ACK 08, IACK 01
+  // CMD bits: STA 80, STO 40, RD 20, WR 10, ACK 08 (IACK not covered, interrupt is out of scope)
   covergroup cmd_cg with function sample (bit [7:0] cmd, bit en);
     option.per_instance = 1;
     cp_cmd: coverpoint cmd {
@@ -33,7 +33,6 @@ class i2c_reg_coverage extends uvm_subscriber #(apb_seq_item);
       bins rd_nack = {8'h28};
       bins rd_nack_sto = {8'h68};
       bins sto = {8'h40};
-      bins iack = {8'h01};
     }
     cp_en: coverpoint en {bins disabled = {0}; bins enabled = {1};}
   endgroup

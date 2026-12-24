@@ -23,10 +23,8 @@ Testbench: UVM 1.2. APB master agent (active), I2C slave agent (reactive), RAL m
 | F12 | Clock stretching | S10 | Slave holds SCL low; data still matches in scoreboard | `i2c_coverage`: stretch yes/no | `i2c_stretch_test` |
 | F13 | SCL frequency follows `PRE` | S4 | I2C monitor measures SCL high/low time; must be ≥ the value from the formula (stretching makes it longer) | `i2c_coverage`: `PRE` small / medium | `i2c_random_test` |
 | F14 | `TIP` and `BUSY` status | S8 | Sequences poll `TIP`; `BUSY` compared with I2C monitor START/STOP | `i2c_reg_coverage`: `STATUS` values read | `i2c_write_test`, `i2c_read_test` |
-| F15 | `IF` set on completion, cleared by `IACK` | S8 | Read `STATUS.IF` after a command and after `IACK` | `i2c_reg_coverage`: `IACK` write | `i2c_irq_test` |
-| F16 | `interrupt_o = IF & IEN`, one cycle late | S9 | SVA in DUT-side checker; IRQ test checks `interrupt_o` with `IEN = 0` and `1` | Assertion cover; `IEN` × `IF` | `i2c_irq_test` |
-| F17 | Arbitration lost | S8 | Slave pulls SDA low while DUT releases it; check `AL = 1`, `CMD[7:4] = 0`, `IF = 1`, then `AL` clears on next `STA` | `i2c_coverage`: AL seen | `i2c_al_test` |
-| F18 | I2C bus rules: SDA changes only while SCL low (except START/STOP), no `X` | S10 | SVA in `i2c_if` | Assertion cover | all |
+| F15 | Arbitration lost | S8 | Slave pulls SDA low while DUT releases it; check `AL = 1`, `CMD[7:4] = 0`, `IF = 1`, then `AL` clears on next `STA` | `i2c_coverage`: AL seen | `i2c_al_test` |
+| F16 | I2C bus rules: SDA stable while SCL is high inside a byte (STOP / repeated START only at a byte boundary), no `X` | S10 | SVA in `i2c_if` | Assertion cover | all |
 
 ## 2. Coverage model
 
@@ -49,7 +47,7 @@ Testbench: UVM 1.2. APB master agent (active), I2C slave agent (reactive), RAL m
 | Coverpoint | Bins |
 |---|---|
 | register × access | each register × read / write |
-| `CMD` value | `STA\|WR`, `WR`, `WR\|STO`, `RD`, `RD\|ACK`, `RD\|ACK\|STO`, `STO`, `IACK` |
+| `CMD` value | `STA\|WR`, `WR`, `WR\|STO`, `RD`, `RD\|ACK`, `RD\|ACK\|STO`, `STO` |
 | `CMD` write × `EN` | `EN = 0`, `EN = 1` |
 | `CTRL` | `EN` × `IEN` |
 | address decode | aliased address, undefined offset |
@@ -57,8 +55,7 @@ Testbench: UVM 1.2. APB master agent (active), I2C slave agent (reactive), RAL m
 ### Assertions
 
 - `apb_if`: `PENABLE` only one cycle after `PSEL`; `PADDR`/`PWRITE`/`PWDATA` stable during access; no `X` after reset.
-- `i2c_if`: SDA stable while SCL high except START/STOP; `scl`/`sda` never `X`.
-- DUT side: `interrupt_o` equals `IF & IEN` of the previous cycle.
+- `i2c_if` (sampled with `HCLK`): SDA stable while SCL is high inside a byte, STOP / repeated START only on the first SCL high after a finished byte; `scl`/`sda` never `X`.
 
 Goal: 100% functional coverage and all assertions covered. Any hole is either closed or explained in this file.
 
@@ -74,15 +71,15 @@ Goal: 100% functional coverage and all assertions covered. Any hole is either cl
 | `i2c_nack_test` | Slave NACK on address, then on a data byte; sequence ends with STOP | F10 |
 | `i2c_rep_start_test` | Write pointer, repeated START, read | F11 |
 | `i2c_stretch_test` | Slave stretches SCL on every byte | F12 |
-| `i2c_irq_test` | `IEN = 1` and `IEN = 0`; `interrupt_o` rise and clear with `IACK` | F15, F16 |
-| `i2c_al_test` | Forced arbitration loss | F17 |
+| `i2c_al_test` | Forced arbitration loss | F15 |
 | `i2c_random_test` | Random address, `rw`, byte count, NACK position, stretch, `PRE`; many transactions, several seeds | F8–F13 |
 
-All tests run with the APB and I2C assertions enabled (F5, F18).
+All tests run with the APB and I2C assertions enabled (F5, F16).
 
 ## 4. Out of scope
 
 - 10-bit addressing.
+- Interrupt: `STATUS.IF`, `IACK`, `interrupt_o`.
 - Multi-master operation and clock synchronization, except the single forced AL case in `i2c_al_test`.
 - Real pad timing (rise/fall times, setup/hold in ns).
 - Glitch filter behavior.

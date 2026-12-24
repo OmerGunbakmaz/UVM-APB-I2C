@@ -24,7 +24,10 @@ module tb_top;
       .HRESETn(rst_n)
   );
 
-  i2c_if i2c_bus ();
+  i2c_if i2c_bus (
+      .clk  (clk),
+      .rst_n(rst_n)
+  );
   //i2c pull
   pullup (i2c_bus.scl);
   pullup (i2c_bus.sda);
