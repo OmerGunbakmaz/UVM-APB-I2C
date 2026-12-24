@@ -13,50 +13,9 @@ The PULP repository has no specification of its own, so [spec.md](spec.md) is ba
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    SEQ["main sequence<br/>(i2c_*_test)"]
-    RAL["RAL model"]
+![Testbench architecture](docs/architecture.svg)
 
-    subgraph APB["apb_agent"]
-        direction LR
-        ASQR["sequencer"] --> ADRV["driver"]
-        AMON["monitor"]
-    end
-
-    subgraph TOP["tb_top"]
-        direction LR
-        AIF["apb_if"] <--> DUT["apb_i2c (DUT)"] <--> IIF["i2c_if"]
-    end
-
-    subgraph I2C["i2c_agent (reactive slave)"]
-        direction LR
-        IMON["monitor"] --> ISEQ["slave sequence"] --> IDRV["driver"]
-    end
-
-    SCB["scoreboard"]
-    COV["coverage"]
-
-    SEQ --> RAL --> ASQR
-    ADRV --> AIF
-    AIF --> AMON
-    IIF --> IMON
-    IDRV --> IIF
-    AMON -. "predictor" .-> RAL
-    AMON --> SCB
-    IMON --> SCB
-    AMON --> COV
-    IMON --> COV
-
-    classDef comp fill:#4b5563,stroke:#9ca3af,color:#f3f4f6
-    classDef dut fill:#1f2937,stroke:#cbd5e1,stroke-width:2px,color:#f9fafb
-    class SEQ,RAL,ASQR,ADRV,AMON,IMON,ISEQ,IDRV,SCB,COV,AIF,IIF comp
-    class DUT dut
-
-    style APB fill:#3f4650,stroke:#9ca3af,color:#e5e7eb
-    style I2C fill:#3f4650,stroke:#9ca3af,color:#e5e7eb
-    style TOP fill:#2b2f36,stroke:#6b7280,color:#e5e7eb
-```
+Diagram source: [docs/architecture.d2](docs/architecture.d2), rendered with [D2](https://d2lang.com): `d2 --layout=elk docs/architecture.d2 docs/architecture.svg`
 
 ## Design notes
 
