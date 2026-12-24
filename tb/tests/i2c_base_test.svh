@@ -50,7 +50,7 @@ class i2c_base_test extends uvm_test;
     env = i2c_env::type_id::create("env", this);
   endfunction
 
-  // Derived tests pick the scenario with a factory override of i2c_reg_base_seq.
+  // derived tests pick the scenario with a factory override of i2c_reg_base_seq.
   virtual task run_phase(uvm_phase phase);
     i2c_slave_sequence slave_seq;
     i2c_reg_base_seq   main_seq;
@@ -66,8 +66,16 @@ class i2c_base_test extends uvm_test;
 
     main_seq = i2c_reg_base_seq::type_id::create("main_seq");
     main_seq.regmodel = regmodel;
+
+    if (!main_seq.randomize()) `uvm_fatal("i2c_base_test", "main_seq randomize failed")
+    `uvm_info("i2c_base_test", $sformatf("main seq: %s", main_seq.get_type_name()), UVM_LOW)
+
     phase.raise_objection(this);
+
+    // let the monitors and the scoreboard see the last transfer before the phase ends
+    phase.get_objection().set_drain_time(this, 1us);
     main_seq.start(env.agent_apb.sequencer);
+
     phase.drop_objection(this);
   endtask
 
