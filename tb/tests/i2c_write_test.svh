@@ -1,4 +1,3 @@
-// vplan F8, F14: runs i2c_write_seq as the main sequence
 class i2c_write_test extends i2c_base_test;
 
   `uvm_component_utils(i2c_write_test)

@@ -1,6 +1,3 @@
-// vplan F9, F11, F14
-// fills the slave memory with a write, then reads it back:
-// START, address + W, pointer, repeated START, address + R, n bytes (last one NACKed), STOP
 class i2c_read_seq extends i2c_reg_base_seq;
   `uvm_object_utils(i2c_read_seq)
 

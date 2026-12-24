@@ -1,4 +1,3 @@
-// vplan F2, F3, F4
 class i2c_reg_smoke_seq extends i2c_reg_base_seq;
   `uvm_object_utils(i2c_reg_smoke_seq)
 

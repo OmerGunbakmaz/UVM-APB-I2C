@@ -4,7 +4,7 @@ class i2c_cfg_seq extends i2c_reg_base_seq;
   `uvm_object_utils(i2c_cfg_seq)
 
 
-  bit [15:0] prescale = 16'd9;   // SCL = HCLK / (5 * (PRE + 1)), 9 -> 2 MHz with the 100 MHz tb clock
+  bit [15:0] prescale = 16'd9;  // SCL = HCLK / (5 * (PRE + 1)), 9 -> 2 MHz with the 100 MHz tb clock
 
   function new(string name = "i2c_cfg_seq");
     super.new(name);

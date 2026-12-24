@@ -1,5 +1,3 @@
-// vplan F8, F14
-// START, address + W, memory pointer, data bytes, STOP
 // the tb slave takes the first data byte as its memory pointe r  
 class i2c_write_seq extends i2c_reg_base_seq;
   `uvm_object_utils(i2c_write_seq)

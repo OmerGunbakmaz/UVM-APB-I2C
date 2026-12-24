@@ -1,4 +1,3 @@
-// vplan F2, F3, F4: runs i2c_reg_smoke_seq as the main sequence
 class i2c_reg_smoke_test extends i2c_base_test;
 
   `uvm_component_utils(i2c_reg_smoke_test)
