@@ -3,91 +3,90 @@
 DUT: PULP `apb_i2c` (`dut/apb_i2c/`, commit `84855413`).
 Spec: [spec.md](spec.md). Features below refer to spec items as `S1`, `S2`, ...
 
-Testbench: UVM 1.2. APB master agent (active), I2C slave agent (reactive), RAL model, scoreboard, functional coverage, and SVA in the interfaces.
+Testbench: UVM 1.2. APB master agent (active), I2C slave agent (reactive), RAL model with explicit predictor, scoreboard, functional coverage, and SVA in the interfaces.
 
 ## 1. Features
 
 | ID | Feature | Spec | How it is checked | Coverage | Test(s) |
 |---|---|---|---|---|---|
-| F1 | Register reset values | S3 | RAL `hw_reset` sequence compares every register to its reset value | `i2c_reg_coverage`: read of each register after reset | `i2c_reg_builtin_test` |
-| F2 | RW register access (`PRE`, `CTRL`, `TX`) | S3 | RAL `bit_bash` (`CMD` excluded); write/read-back with mirror check | `i2c_reg_coverage`: write + read of each register | `i2c_reg_builtin_test`, `i2c_reg_smoke_test` |
-| F3 | RO registers (`RX`, `STATUS`) ignore writes | S3 | Write random value, read back, compare to mirror | `i2c_reg_coverage`: write to RO registers | `i2c_reg_smoke_test` |
-| F4 | Address decode: `PADDR[5:2]` only, aliasing, undefined offsets read `0` | S2 | Directed accesses to aliased and undefined addresses, compare `PRDATA` | `i2c_reg_coverage`: aliased / undefined address bins | `i2c_reg_smoke_test` |
-| F5 | APB protocol (SETUP → ACCESS, signals stable during ACCESS, no abandoned transfer, no `X`) | S2 | SVA in `apb_if` | Assertion cover | all |
-| F6 | `CMD` writes ignored while `EN = 0` | S5 | Register callback (`i2c_reg_cbs`) predicts the gate; read-back mismatch and no bus activity seen by I2C monitor | `i2c_reg_coverage`: `CMD` write × `EN` | `i2c_cmd_gate_test` |
-| F7 | `CMD` bits self-clear (`STA/STO/RD/WR` on done, `IACK` after one cycle) | S7 | Register callback models the clearing; read `CMD` after command completes | `i2c_reg_coverage`: `CMD` read after completion | `i2c_cmd_gate_test`, `i2c_write_test` |
-| F8 | Write transfer: START, address + W, data bytes MSB first, STOP | S6, S10, S11 | Scoreboard builds expected transaction from APB `TX`/`CMD` writes and compares with I2C monitor | `i2c_coverage`: `rw`, byte count, address range | `i2c_write_test` |
-| F9 | Read transfer: slave data reaches `RX`; master sends ACK / NACK per `CMD.ACK` | S6, S11 | Scoreboard compares `i2c_mem_model` byte with APB `RX` read; I2C monitor checks master ACK/NACK | `i2c_coverage`: `rw`, byte count, master ACK/NACK | `i2c_read_test` |
-| F10 | Slave NACK is reported in `STATUS.RXACK` | S6, S8 | Sequence reads `RXACK`; scoreboard compares with the ACK the slave drove | `i2c_coverage`: NACK × byte position (address / data) | `i2c_nack_test` |
-| F11 | Repeated START | S6, S11 | I2C monitor sees START without STOP in between; scoreboard checks both parts | `i2c_coverage`: repeated start yes/no | `i2c_rep_start_test` |
-| F12 | Clock stretching | S10 | Slave holds SCL low; data still matches in scoreboard | `i2c_coverage`: stretch yes/no | `i2c_stretch_test` |
-| F13 | SCL frequency follows `PRE` | S4 | I2C monitor measures SCL high/low time; must be ≥ the value from the formula (stretching makes it longer) | `i2c_coverage`: `PRE` small / medium | `i2c_random_test` |
-| F14 | `TIP` and `BUSY` status | S8 | Sequences poll `TIP`; `BUSY` compared with I2C monitor START/STOP | `i2c_reg_coverage`: `STATUS` values read | `i2c_write_test`, `i2c_read_test` |
-| F15 | Arbitration lost | S8 | Slave pulls SDA low while DUT releases it; check `AL = 1`, `CMD[7:4] = 0`, `IF = 1`, then `AL` clears on next `STA` | `i2c_coverage`: AL seen | `i2c_al_test` |
-| F16 | I2C bus rules: SDA stable while SCL is high inside a byte (STOP / repeated START only at a byte boundary), no `X` | S10 | SVA in `i2c_if` | Assertion cover | all |
+| F1 | RW register access (`PRE`, `CTRL`, `TX`) | S3 | Write `0`, `F`, `5`, `A` patterns, read back, compare to the RAL mirror | `i2c_reg_coverage`: write + read of each register | `i2c_reg_smoke_test` |
+| F2 | RO registers (`RX`, `STATUS`) ignore writes | S3 | Read, write all ones, read again, value must not change | `i2c_reg_coverage`: write to RO registers | `i2c_reg_smoke_test` |
+| F3 | Address decode: `PADDR[5:2]` only, aliasing, undefined offsets read `0` | S2 | `0x40` must read `PRE`; `0x18`, `0x1C`, `0x20`, `0x3C` written with all ones must read `0`; mirror check afterwards | `i2c_reg_coverage`: aliased / undefined address bins | `i2c_reg_smoke_test` |
+| F4 | APB protocol (SETUP → ACCESS, signals stable during ACCESS, no abandoned transfer, no `X`) | S2 | SVA in `apb_if` | Assertion pass | all |
+| F5 | Write transfer: START, address + W, data bytes, STOP | S6, S10, S11 | Scoreboard: address byte and every `TX` byte sent with `CMD.WR` must appear on the bus in order | `i2c_coverage`: `rw`, byte count | `i2c_write_test` |
+| F6 | Read transfer: slave data reaches `RX`; master ACKs every byte, NACKs the last | S6, S11 | Scoreboard: every byte on the bus must match the value software reads from `RX`; slave memory is filled by a write first | `i2c_coverage`: `rw`, byte count, master NACK on last byte | `i2c_read_test` |
+| F7 | Repeated START | S6, S11 | Read sequence sends pointer, then repeated START + address R; scoreboard checks both parts | `i2c_coverage`: repeated START yes / no | `i2c_read_test` |
+| F8 | `TIP` and `BUSY` | S8 | Sequences poll `TIP` after every byte and `BUSY` after STOP; `uvm_error` if they never clear | `i2c_reg_coverage`: `STATUS` reads | `i2c_write_test`, `i2c_read_test` |
+| F9 | I2C bus rules: SDA stable while SCL is high inside a byte (STOP / repeated START only at a byte boundary), no `X` | S10 | SVA in `i2c_if` | Assertion pass | all |
 
 ## 2. Coverage model
 
-### `i2c_coverage` (sampled from I2C monitor)
+### `i2c_coverage` (sampled from the I2C monitor)
 
 | Coverpoint | Bins |
 |---|---|
-| `rw` | read, write |
-| byte count | 1, 2–4, 5+ |
+| `rw` | write, read |
+| byte count | 0 (address NACK), 1, 2–4, 5+ |
 | address | low (`0x00`–`0x0F`), mid, high (`0x70`–`0x7F`) |
-| slave ACK/NACK × byte position | ACK/NACK on address, ACK/NACK on data |
-| master ACK/NACK (read) | ACK on non-last byte, NACK on last byte |
+| address ACK / NACK | ACK, NACK |
+| last byte ACK / NACK | write: slave answer, read: master answer |
 | repeated START | yes, no |
-| clock stretch | yes, no |
-| `PRE` | small (≤ 4), medium |
-| Cross | `rw` × byte count, `rw` × repeated START |
+| Cross | `rw` × byte count, `rw` × last byte ACK / NACK, `rw` × repeated START |
 
-### `i2c_reg_coverage` (sampled from APB / RAL)
+### `i2c_reg_coverage` (sampled from the APB monitor)
 
 | Coverpoint | Bins |
 |---|---|
-| register × access | each register × read / write |
+| register × access | each register, aliased address, undefined offset × read / write |
 | `CMD` value | `STA\|WR`, `WR`, `WR\|STO`, `RD`, `RD\|ACK`, `RD\|ACK\|STO`, `STO` |
 | `CMD` write × `EN` | `EN = 0`, `EN = 1` |
 | `CTRL` | `EN` × `IEN` |
-| address decode | aliased address, undefined offset |
 
 ### Assertions
 
-- `apb_if`: `PENABLE` only one cycle after `PSEL`; `PADDR`/`PWRITE`/`PWDATA` stable during access; no `X` after reset.
+- `apb_if`: `PENABLE` only one cycle after `PSEL`; `PADDR`/`PWRITE`/`PWDATA` stable during access; no abandoned transfer; no `X` after reset.
 - `i2c_if` (sampled with `HCLK`): SDA stable while SCL is high inside a byte, STOP / repeated START only on the first SCL high after a finished byte; `scl`/`sda` never `X`.
 
-Goal: 100% functional coverage and all assertions covered. Any hole is either closed or explained in this file.
+### Known coverage holes
+
+The bins above describe the full bus behavior. With the three tests below some of them are not hit:
+
+- address low / high, address NACK, byte count 0: only the TB slave (`0x50`) is addressed.
+- slave NACK on a data byte: the TB slave ACKs every byte.
+- read with ACK on the last byte, read ending in a repeated START: the read sequence always NACKs the last byte and ends with STOP.
+- `CMD` values `WR|STO`, `RD|ACK|STO`, and `CMD` write with `EN = 0`: the sequences send STOP as a separate command and always enable the core first.
+
+These would be closed by NACK, random and `CMD`-gate tests (see section 4).
 
 ## 3. Test list
 
 | Test | Description | Features |
 |---|---|---|
-| `i2c_reg_smoke_test` | Write/read each register through RAL; RO write; aliased and undefined addresses | F2, F3, F4 |
-| `i2c_reg_builtin_test` | `uvm_reg_hw_reset_seq` + `uvm_reg_bit_bash_seq` (`CMD` excluded) | F1, F2 |
-| `i2c_cmd_gate_test` | `CMD` write with `EN = 0` and `EN = 1`; self-clear check | F6, F7 |
-| `i2c_write_test` | Write of 1 and N bytes to slave | F8, F14 |
-| `i2c_read_test` | Read of 1 and N bytes from slave | F9, F14 |
-| `i2c_nack_test` | Slave NACK on address, then on a data byte; sequence ends with STOP | F10 |
-| `i2c_rep_start_test` | Write pointer, repeated START, read | F11 |
-| `i2c_stretch_test` | Slave stretches SCL on every byte | F12 |
-| `i2c_al_test` | Forced arbitration loss | F15 |
-| `i2c_random_test` | Random address, `rw`, byte count, NACK position, stretch, `PRE`; many transactions, several seeds | F8–F13 |
+| `i2c_reg_smoke_test` | RW patterns on `PRE`, `CTRL`, `TX`; write to RO registers; aliased and undefined addresses | F1, F2, F3 |
+| `i2c_write_test` | Random pointer and 1–8 random data bytes written to slave `0x50` | F5, F8 |
+| `i2c_read_test` | Fill slave memory with a write, then pointer, repeated START and read back 1–8 bytes | F6, F7, F8 |
 
-All tests run with the APB and I2C assertions enabled (F5, F16).
+All tests run with the APB and I2C assertions enabled (F4, F9).
 
 ## 4. Out of scope
 
-- 10-bit addressing.
+Not verified in this project:
+
+- Register reset values and RAL built-in sequences (`hw_reset`, `bit_bash`).
+- `CMD` writes ignored while `EN = 0`; `CMD` bit self-clearing.
+- Slave NACK reported in `STATUS.RXACK` (NACK test).
+- Clock stretching.
+- SCL frequency for different `PRE` values.
+- Arbitration lost (`AL`).
 - Interrupt: `STATUS.IF`, `IACK`, `interrupt_o`.
-- Multi-master operation and clock synchronization, except the single forced AL case in `i2c_al_test`.
-- Real pad timing (rise/fall times, setup/hold in ns).
-- Glitch filter behavior.
+- Random multi-transaction test with several seeds.
+- 10-bit addressing, multi-master operation.
+- Real pad timing (rise/fall times, setup/hold in ns), glitch filter behavior.
 - Software rule violations (spec "must" rules): changing `PRE` while `EN = 1`, clearing `EN` during a transfer, writing `CMD` while `TIP = 1`.
 
 ## 5. Open questions
 
-1. `CTRL[5:0]` and `CMD[2:1]` have no function but `CTRL[5:0]` is stored and read back. Is this intended, or should they read `0`? (Affects RAL model and `bit_bash`.)
+1. `CTRL[5:0]` and `CMD[2:1]` have no function but `CTRL[5:0]` is stored and read back. Is this intended, or should they read `0`?
 2. `PADDR[11:6]` is not decoded, so registers alias every `0x40`. Intended?
 3. `STA` alone does nothing; `STA | STO` (no `RD`/`WR`) goes into a write. Is this defined behavior?
 4. `STO` alone does not set `TIP`. How should software wait for a standalone STOP (`IF` or `BUSY`)?
