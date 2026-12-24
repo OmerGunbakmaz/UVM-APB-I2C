@@ -72,8 +72,7 @@ class i2c_base_test extends uvm_test;
 
     phase.raise_objection(this);
 
-    // let the monitors and the scoreboard see the last transfer before the phase ends
-    phase.get_objection().set_drain_time(this, 1us);
+    phase.get_objection().set_drain_time(this, 1us);  //for monitor
     main_seq.start(env.agent_apb.sequencer);
 
     phase.drop_objection(this);
