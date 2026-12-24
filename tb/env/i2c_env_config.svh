@@ -7,6 +7,7 @@ class i2c_env_config extends uvm_object;
   i2c_reg_block    regmodel;
 
   bit has_scoreboard = 1;
+  bit has_coverage   = 1;
 
   function new(string name = "i2c_env_config");
     super.new(name);

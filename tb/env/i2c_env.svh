@@ -8,6 +8,9 @@ class i2c_env extends uvm_env;
 
   reg2apb_adapter                   adapter;
   uvm_reg_predictor #(apb_seq_item) predictor;
+  i2c_scoreboard                    scoreboard;
+  i2c_coverage                      i2c_cov;
+  i2c_reg_coverage                  reg_cov;
 
   function new(string name = "i2c_env", uvm_component parent = null);
     super.new(name, parent);
@@ -30,6 +33,17 @@ class i2c_env extends uvm_env;
 
     adapter   = reg2apb_adapter::type_id::create("adapter");
     predictor = uvm_reg_predictor#(apb_seq_item)::type_id::create("predictor", this);
+
+    if (env_cfg.has_scoreboard) begin
+      scoreboard = i2c_scoreboard::type_id::create("scoreboard", this);
+      scoreboard.regmodel = env_cfg.regmodel;
+    end
+
+    if (env_cfg.has_coverage) begin
+      i2c_cov = i2c_coverage::type_id::create("i2c_cov", this);
+      reg_cov = i2c_reg_coverage::type_id::create("reg_cov", this);
+      reg_cov.regmodel = env_cfg.regmodel;
+    end
   endfunction
 
   function void connect_phase(uvm_phase phase);
@@ -43,6 +57,16 @@ class i2c_env extends uvm_env;
     // register accesses go out through the APB sequencer
     if (env_cfg.apb_cfg.get_is_active() == UVM_ACTIVE)
       env_cfg.regmodel.apb_map.set_sequencer(agent_apb.sequencer, adapter);
+
+    if (env_cfg.has_scoreboard) begin
+      agent_apb.agent_ap.connect(scoreboard.apb_imp);
+      agent_i2c.agent_ap.connect(scoreboard.i2c_imp);
+    end
+
+    if (env_cfg.has_coverage) begin
+      agent_i2c.agent_ap.connect(i2c_cov.analysis_export);
+      agent_apb.agent_ap.connect(reg_cov.analysis_export);
+    end
   endfunction
 
 endclass : i2c_env

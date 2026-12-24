@@ -80,17 +80,7 @@ Goal: 100% functional coverage and all assertions covered. Any hole is either cl
 
 All tests run with the APB and I2C assertions enabled (F5, F18).
 
-## 4. Bug injection
-
-RTL copy in `dut_bugs/`; the original `dut/` is not modified. Each bug is enabled with a define.
-
-| Define | Bug | Must be caught by |
-|---|---|---|
-| `BUG_CMD_NO_EN_GATE` | `CMD` writes accepted while `EN = 0` | `i2c_cmd_gate_test` (RAL mirror mismatch / unexpected bus activity) |
-| `BUG_IACK_NO_CLEAR` | `IACK` does not clear `IF` | `i2c_irq_test` |
-| `BUG_TX_LSB_FIRST` | Byte controller shifts out LSB first | Scoreboard data compare in `i2c_write_test` |
-
-## 5. Out of scope
+## 4. Out of scope
 
 - 10-bit addressing.
 - Multi-master operation and clock synchronization, except the single forced AL case in `i2c_al_test`.
@@ -98,7 +88,7 @@ RTL copy in `dut_bugs/`; the original `dut/` is not modified. Each bug is enable
 - Glitch filter behavior.
 - Software rule violations (spec "must" rules): changing `PRE` while `EN = 1`, clearing `EN` during a transfer, writing `CMD` while `TIP = 1`.
 
-## 6. Open questions
+## 5. Open questions
 
 1. `CTRL[5:0]` and `CMD[2:1]` have no function but `CTRL[5:0]` is stored and read back. Is this intended, or should they read `0`? (Affects RAL model and `bit_bash`.)
 2. `PADDR[11:6]` is not decoded, so registers alias every `0x40`. Intended?
