@@ -1,6 +1,8 @@
 # UVM APB-I2C Verification
 
-UVM testbench for the PULP [`apb_i2c`](https://github.com/pulp-platform/apb_i2c) I2C master core. Internship learning project.
+UVM testbench for the PULP [`apb_i2c`](https://github.com/pulp-platform/apb_i2c) I2C master core.
+
+> This is a supervised internship learning project that will be presented.
 
 The DUT is programmed through its APB registers with a RAL model; a reactive I2C slave in the testbench answers on the bus.
 
@@ -14,8 +16,6 @@ The PULP repository has no specification of its own, so [spec.md](spec.md) is ba
 ## Architecture
 
 ![Testbench architecture](docs/architecture.svg)
-
-Diagram source: [docs/architecture.d2](docs/architecture.d2), rendered with [D2](https://d2lang.com): `d2 --layout=elk docs/architecture.d2 docs/architecture.svg`
 
 ## Design notes
 
