@@ -24,7 +24,15 @@ The PULP repository has no specification of its own, so [spec.md](spec.md) is ba
 - **Sequences** share one base sequence with the register flow helpers (`i2c_start`, `i2c_write_byte`, `i2c_read_byte`, `i2c_stop`) and `TIP` / `BUSY` polling with a timeout. The read sequence fills the slave memory with the write sequence first.
 - **Scoreboard** builds the expected bus traffic from APB `TX` / `CMD` writes and compares it with the I2C monitor: address byte, write data, and read data against `RX` reads.
 - **Tests** share one base test; each test picks its main sequence with a factory override.
-- **Assertions:** `apb_if` checks the APB protocol and `X` values; `i2c_if` (sampled with `HCLK`) checks that SDA is stable while SCL is high inside a byte and that the bus is never `X`.
+
+## Assertions
+
+| Where | Count | What they check |
+|---|---|---|
+| `apb_if` | 11 | `PENABLE` only with `PSEL`, access phase follows setup, request signals are stable during the access phase, `PSEL` is held until `PREADY`, no `X` on control signals and valid data |
+| `i2c_if` | 2 | SDA does not change while SCL is high inside a byte (only START, repeated START and STOP may do that); SCL and SDA are never `X` or `Z` |
+
+`i2c_if` is sampled with `HCLK`. Assertion failures are not counted in `UVM_ERROR`, so the log has to be checked for them too.
 
 ## Results
 
